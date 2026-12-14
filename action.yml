@@ -1,0 +1,44 @@
+# Marketplace listing for US restricted list coverage. The action itself lives in https://github.com/Mattbusel/us-restricted-parties (v0.8.2);
+# this file forwards every input and output to it unchanged.
+name: US restricted list coverage
+description: "Fail a sanctions screen missing a US restricted list (1260H, 889, FCC Covered, UFLPA), stale or empty."
+author: Tensorust LLC
+branding:
+  icon: shield
+  color: red
+inputs:
+  path:
+    description: Space-separated files or directories to check (screening config, list directory, index dump, or the repo).
+    default: .
+  skip:
+    description: Comma-separated list ids you do not need (see `us-restricted-parties coverage --list-ids`), e.g. far_889.
+    default: ''
+  require:
+    description: Comma-separated list ids to require instead of all of them.
+    default: ''
+  sources:
+    description: 'sources.json file or URL with the agencies'' latest update dates. Default: the copy the daily build of Mattbusel/us-restricted-parties
+      writes to its status branch.'
+    default: ''
+  include-tests:
+    description: Count lists that appear only in tests and fixtures.
+    default: 'false'
+  python-version:
+    description: Python used to run the check (standard library only).
+    default: '3.12'
+outputs:
+  report:
+    description: Path of the JSON report.
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+  - id: run
+    uses: Mattbusel/us-restricted-parties@v0.8.2
+    with:
+      path: ${{ inputs.path }}
+      skip: ${{ inputs.skip }}
+      require: ${{ inputs.require }}
+      sources: ${{ inputs.sources }}
+      include-tests: ${{ inputs.include-tests }}
+      python-version: ${{ inputs.python-version }}
